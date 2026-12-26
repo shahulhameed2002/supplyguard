@@ -1,4 +1,4 @@
-"""The evaluation harness runs end to end and every sample scenario matches its hand-calculated answer."""
+"""The evaluation harness runs end to end and every sample scenario matches its expected answer."""
 from evals.runner import p95, run_all
 
 

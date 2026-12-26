@@ -23,7 +23,7 @@ export default function EvalPage() {
       <div className="page-head">
         <div>
           <h1>Evaluation</h1>
-          <p className="muted">Runs the 8 sample disruption scenarios through the real API and compares every answer with the hand-calculated ground truth.</p>
+          <p className="muted">Runs the 8 sample disruption scenarios through the real API and compares every answer with the expected answer.</p>
         </div>
         <button className="btn primary" onClick={run} disabled={busy}>{busy ? 'Running 8 scenarios…' : 'Run evaluation'}</button>
       </div>

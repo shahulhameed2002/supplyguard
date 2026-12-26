@@ -19,7 +19,7 @@ from app.adapters.store import Store, now_iso
 from app.config import settings
 from app.schemas import (HITL, FinancialBreakdown, IncidentState, MitigationReport, Metrics, POFinancial,
                          RecommendedPlan, Status)
-from app.services import guardrails, rules
+from app.services import guardrails, notice_rules, rules
 from app.services.clauses import ground_contract
 from app.services.contracts import ContractLibrary
 from app.services.extract import extract_signal
@@ -83,6 +83,12 @@ async def step_extract(state: IncidentState, svc: Services) -> None:
 async def step_resolve(state: IncidentState, svc: Services) -> None:
     disruption, alerts, _ = rules.resolve(state.signals)
     state.disruption, state.conflicts = disruption, alerts
+    for doc, sig in zip(state.documents, state.signals):
+        alert = rules.self_contradiction(sig, notice_rules.delay_values(doc.text))
+        if alert:
+            state.conflicts = [*state.conflicts, alert]
+            _deduct(state, "conflict", f"{doc.filename} states different delays "
+                                       f"({', '.join(x.value for x in alert.sources)}); a person must confirm")
     if disruption is None:
         _deduct(state, "no_disruption", "could not find a delay and an affected port or supplier in the notices")
         return

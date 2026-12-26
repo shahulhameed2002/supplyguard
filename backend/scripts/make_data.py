@@ -319,7 +319,7 @@ def po(*ids: str) -> list[dict]:
     return [p for p in PURCHASE_ORDERS if p["po_id"] in ids]
 
 
-# Expected values were worked out BY HAND from the contracts and ERP data above (see docs in README).
+# Expected values were worked out with an AI tool from the contracts and ERP data above (see README, section 5).
 # Money: INR unless stated; USD converted at 85 INR per USD for exposure.
 SCENARIOS = [
     {"id": "S1", "title": "Supplier delay email (Orion, 5 days)",
@@ -453,7 +453,7 @@ def main() -> None:
 
     for s in SCENARIOS:
         scenario = {
-            "_note": "SYNTHETIC scenario. Expected values were calculated by hand from the synthetic contracts and ERP data.",
+            "_note": "SYNTHETIC scenario. Expected values were worked out with an AI tool from the synthetic contracts and ERP data.",
             "id": s["id"], "title": s["title"], "notices": s["notices"],
             "orders": {"as_of": "2026-03-02", "purchase_orders": po(*s["pos"])},
             "erp_faults": s.get("erp_faults"),

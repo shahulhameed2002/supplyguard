@@ -1,5 +1,5 @@
 {
-  "_note": "SYNTHETIC scenario. Expected values were calculated by hand from the synthetic contracts and ERP data.",
+  "_note": "SYNTHETIC scenario. Expected values were worked out with an AI tool from the synthetic contracts and ERP data.",
   "id": "S5",
   "title": "Port congestion at Mundra (not force majeure), ERP returns 503 twice",
   "notices": [

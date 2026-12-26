@@ -8,7 +8,7 @@ contract, notice, company or order. Each PDF and notice carries the line
 |---|---|
 | `contracts/` | 3 Master Service Agreements (PDF) between the seller "Shakti Components Ltd" and its customers |
 | `erp/` | `purchase_orders.json` (7 open customer POs), `inventory.json` (free warehouse stock), `vendors.json` (backup vendors: price, stock, lead time, freight) |
-| `scenarios/` | 8 test scenarios (`S1.json` … `S8.json`) with the notices in `scenarios/notices/` and hand-calculated expected answers |
+| `scenarios/` | 8 test scenarios (`S1.json` … `S8.json`) with the notices in `scenarios/notices/` and expected answers |
 
 ## The business model behind the data
 

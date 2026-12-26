@@ -10,6 +10,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from app.schemas import Document, Signal
+from app.services import guardrails
 from app.services.quotes import split_sentences
 
 NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
@@ -52,6 +53,20 @@ def _days(m: re.Match) -> Optional[int]:
     return NUM_WORDS.get(w)
 
 
+def delay_values(text: str) -> dict[int, str]:
+    """Every different delay the notice states: {days: first sentence that says it}. Lines flagged as prompt
+    injection are skipped. More than one value means the notice contradicts itself and a person must look."""
+    found: dict[int, str] = {}
+    for s in split_sentences(text):
+        if guardrails.scan(s):
+            continue
+        for m in [*DAYS.finditer(s), *DAYS_HYPHEN.finditer(s)]:
+            d = _days(m) if m.re is DAYS else int(m.group(1))
+            if d:
+                found.setdefault(d, s)
+    return found
+
+
 def source_kind(text: str) -> str:
     head = text[:600]
     if re.search(r"\b(GOVERNMENT OF|MINISTRY OF|PORT AUTHORITY|PUBLIC NOTICE|PORT TRUST)\b", head, re.IGNORECASE):
@@ -77,17 +92,14 @@ def extract_signal(doc: Document, known_suppliers: list[str]) -> Signal:
         if issued is None and (m := ISSUED.match(s)):
             issued = parse_date(m.group(1) or m.group(2))
             quotes["issued_at"] = s
-    for s in sents:
-        if delay is None:
-            m = DAYS.search(s) or DAYS_HYPHEN.search(s)
-            if m:
-                d = _days(m) if m.re is DAYS else int(m.group(1))
-                if d:
-                    delay = d
-                    quotes["delay_days"] = s
-                    if (em := EFFECTIVE.search(s)):
-                        start = parse_date(em.group(1) or em.group(2))
-                        quotes["start_date"] = s
+    stated = delay_values(doc.text)
+    if stated:
+        # If the notice contradicts itself, show the worst case; step_resolve then pauses it for a person.
+        delay = max(stated)
+        quotes["delay_days"] = s = stated[delay]
+        if (em := EFFECTIVE.search(s)):
+            start = parse_date(em.group(1) or em.group(2))
+            quotes["start_date"] = s
 
     # event type and causes
     if re.search(r"\b(closed|closure|shut)\b", low) and any(a in low for al in PORTS.values() for a in al):

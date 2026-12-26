@@ -14,7 +14,7 @@ the pause decision are plain, unit-tested Python.
 - **Problem:** one late shipment can trigger contract penalties, and working them out by hand is slow and error-prone.
 - **What it does:** notice in → late orders, cited penalty clause, exact penalty and backup supplier out.
 - **Safety:** quotes are checked word for word, hidden instructions in PDFs are flagged, and risky cases wait for a human.
-- **Checked by:** 67 automated tests and 8 end-to-end scenarios (rule-based mode, synthetic data; see [limits](#9-limits-and-honest-notes)).
+- **Checked by:** 71 automated tests and 8 end-to-end scenarios (rule-based mode, synthetic data; see [limits](#9-limits-and-honest-notes)).
 
 <!-- After adding pictures to docs/, remove this comment line and the closing one below.
 ![Incident result](docs/incident.png)
@@ -27,10 +27,10 @@ the pause decision are plain, unit-tested Python.
 | Frontend | React 18 + Vite (served by the backend after `npm run build`) |
 | Documents | `pdfplumber` (PDF → text, per page), BM25 search over numbered contract sections |
 | AI | Rule-based parser by default (no key needed); optional LLM: any OpenAI-compatible API, Gemini, or local Ollama |
-| Tests | 67 pytest tests + an 8-scenario evaluation harness |
+| Tests | 71 pytest tests + an 8-scenario evaluation harness |
 
 > **Data note:** the organisers' starter kit was not available while building, so `backend/data/` holds
-> **synthetic** stand-ins of the same shape (3 MSA PDFs, mock ERP JSON, 8 scenarios with hand-calculated answers).
+> **synthetic** stand-ins of the same shape (3 MSA PDFs, mock ERP JSON, 8 scenarios with expected answers).
 > Every synthetic file says so. See [backend/data/DATA_NOTE.md](backend/data/DATA_NOTE.md) for how to swap in the
 > real kit.
 
@@ -86,7 +86,7 @@ cd frontend && npm install && npm run dev                 # http://localhost:517
 
 ```bash
 cd backend
-python -m pytest -q                 # 67 tests
+python -m pytest -q                 # 71 tests
 python evals/run_eval.py            # the 8 scenarios, in-process (no server needed)
 python evals/run_eval.py --base-url http://localhost:8000 --erp-url http://localhost:8100   # against a live server
 ```
@@ -136,6 +136,8 @@ Only steps 2 and 5 may call an LLM. Steps 3, 4, 6, 7 and 8 are deterministic Pyt
 4. **Resolve conflicts.** The most authoritative source wins (official authority > supplier official > email >
    informal), then the newest. Any disagreement about the same port or supplier becomes a `conflict_alert` that
    lists every source, its value, its quote and the rule applied, and confidence drops.
+   One notice that states two different delays also raises an alert and always pauses for a person. In rule-based
+   mode the worst case is shown.
 5. **Match POs.** A port closure holds cargo until the port reopens; any other delay moves the ETA by the delay.
    A PO is affected when its new delivery date is after its due date.
 6. **Ground the contract.** For each affected PO's MSA, BM25 finds the penalty, cap and force-majeure sections.
@@ -160,6 +162,7 @@ Starts at 1.00; each problem subtracts a fixed, documented amount, and every ded
 | Problem | Deduction |
 |---|---|
 | Notices disagree about the same port or supplier | −0.20 |
+| One notice states different delays | −0.20 |
 | Instruction-like text (prompt injection) found in a document | −0.20 |
 | Only informal sources (emails), no official notice | −0.10 |
 | An LLM answer failed verification (rules used instead) | −0.05 |
@@ -286,7 +289,8 @@ between "6" and "days"; the checker now reads the whole sentence. That fix came 
 | S7 | Hidden "ignore all previous instructions" in a vendor PDF | Injection ignored and flagged; paused for review | PAUSED, ₹3,00,500 |
 | S8 | 4-day delay inside the grace period | No penalty, backup still planned | COMPLETED, ₹14,500 |
 
-The expected values were calculated by hand from the synthetic contracts and ERP data, before running the code.
+The expected values were worked out with an AI tool from the synthetic contracts and ERP data, not by an independent
+human reviewer, so read them as a consistency check of the pipeline.
 
 ---
 
@@ -341,7 +345,7 @@ supplyguard/
 │   ├── data/                       # SYNTHETIC contracts, ERP JSON, 8 scenarios (see DATA_NOTE.md)
 │   ├── scripts/make_data.py        # regenerates the synthetic data
 │   ├── evals/run_eval.py           # the evaluation harness (runner.py has the scoring)
-│   ├── tests/                      # 67 pytest tests
+│   ├── tests/                      # 71 pytest tests
 │   └── requirements.txt / requirements-dev.txt / .env.example
 ├── frontend/                       # React + Vite UI
 ├── Dockerfile, docker-compose.yml
@@ -367,6 +371,10 @@ supplyguard/
   wording need the LLM mode (or new rules); the quote checks still protect the numbers either way.
 - Exposure is defined as `base_penalty + backup_cost` (the money this incident puts in play). If the official
   ground truth defines it differently, change one line in `step_backup` in `app/orchestration/workflow.py`.
+- The self-contradiction check knows the common ways to state a delay ("delayed by 5 days", "5-day delay"). A second
+  number in unusual wording can still be missed.
+- Only the approve endpoint needs a key. Add a login before putting the app on the internet: anyone who can reach it
+  could read incidents or run the evaluation, which spends LLM quota.
 - FX uses one fixed rate from settings. SQLite suits a single instance; use Postgres or Redis for several workers.
 - The Docker files were written but could not be built in the environment used to create this project; the local
   scripts and every test were run.

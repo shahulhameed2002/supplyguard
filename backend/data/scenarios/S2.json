@@ -1,5 +1,5 @@
 {
-  "_note": "SYNTHETIC scenario. Expected values were calculated by hand from the synthetic contracts and ERP data.",
+  "_note": "SYNTHETIC scenario. Expected values were worked out with an AI tool from the synthetic contracts and ERP data.",
   "id": "S2",
   "title": "Conflict: forwarder email (2 days) vs government closure (10 days)",
   "notices": [

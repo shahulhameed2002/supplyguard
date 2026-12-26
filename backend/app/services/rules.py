@@ -43,6 +43,20 @@ def resolve(signals: list[Signal]) -> tuple[Optional[Disruption], list[ConflictA
     return d, alerts, winner
 
 
+def self_contradiction(sig: Signal, stated: dict[int, str]) -> Optional[ConflictAlert]:
+    """One notice that states two or more different delays, e.g. "1 day" in one line and "5 days" in another."""
+    if len(stated) < 2:
+        return None
+    return ConflictAlert(
+        field="delay_days", entity=sig.entity or sig.document,
+        sources=[ConflictSource(document=sig.document, source_kind=sig.source_kind,
+                                issued_at=sig.issued_at.isoformat() if sig.issued_at else None,
+                                value=f"{days} days", quote=quote)
+                 for days, quote in sorted(stated.items(), reverse=True)],
+        chosen_value=f"{sig.delay_days} days from {sig.document}",
+        resolution_rule="The notice contradicts itself, so a person must confirm the delay.")
+
+
 # ----------------------------------------------------------------------------- affected POs
 def new_delivery_date(po: PurchaseOrder, d: Disruption) -> date:
     """Port closure: cargo waits until the port reopens. Any other delay: the ETA moves by the delay."""
