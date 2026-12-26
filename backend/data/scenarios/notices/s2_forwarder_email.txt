@@ -1,0 +1,12 @@
+From: ops@bluewave-freight.example
+To: supply@shakti-components.example
+Date: 2026-02-27
+Subject: Nhava Sheva slowdown
+
+Hi,
+
+Port congestion at Nhava Sheva is slowing container handling. Expect a 2-day delay on arrivals this week.
+
+Bluewave Freight operations
+
+SYNTHETIC SAMPLE DOCUMENT FOR HACKATHON TESTING. NOT A REAL CONTRACT OR NOTICE.

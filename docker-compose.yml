@@ -1,0 +1,33 @@
+services:
+  erp:
+    build: .
+    command: ["uvicorn", "mock_erp.main:app", "--host", "0.0.0.0", "--port", "8100"]
+    ports: ["8100:8100"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
+      interval: 10s
+      retries: 5
+
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      ERP_BASE_URL: http://erp:8100
+      API_KEY: ${API_KEY:-change-me-demo-key}
+      LLM_PROVIDER: ${LLM_PROVIDER:-rules}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      LLM_PRICE_INPUT_PER_M: ${LLM_PRICE_INPUT_PER_M:-0}
+      LLM_PRICE_OUTPUT_PER_M: ${LLM_PRICE_OUTPUT_PER_M:-0}
+    volumes:
+      - supplyguard-state:/app/state
+    depends_on:
+      erp:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  supplyguard-state:

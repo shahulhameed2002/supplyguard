@@ -1,0 +1,13 @@
+From: dispatch@orion-bearings.example
+To: supply@shakti-components.example
+Date: 2026-03-01
+Subject: Dispatch delay on pending shipments
+
+Hello team,
+
+Due to a breakdown at our heat-treatment line, dispatch of all pending shipments from Orion Bearings will be delayed by 5 days.
+
+We apologise for the inconvenience.
+Orion Bearings dispatch desk
+
+SYNTHETIC SAMPLE DOCUMENT FOR HACKATHON TESTING. NOT A REAL CONTRACT OR NOTICE.

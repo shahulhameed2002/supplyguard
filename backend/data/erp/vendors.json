@@ -1,0 +1,125 @@
+{
+  "_note": "SYNTHETIC data for development and demo. Replace with the organisers' starter kit.",
+  "vendors": [
+    {
+      "vendor_id": "VEN-DECCAN",
+      "name": "Deccan Bearings",
+      "sku": "BRG-6205",
+      "unit_price": "195.00",
+      "currency": "INR",
+      "available_qty": 3000,
+      "lead_time_days": 3,
+      "freight": "4000.00"
+    },
+    {
+      "vendor_id": "VEN-KAVERI",
+      "name": "Kaveri Industrial Supply",
+      "sku": "BRG-6205",
+      "unit_price": "188.00",
+      "currency": "INR",
+      "available_qty": 2500,
+      "lead_time_days": 5,
+      "freight": "2500.00"
+    },
+    {
+      "vendor_id": "VEN-NORTHSTAR",
+      "name": "NorthStar Bearings",
+      "sku": "BRG-6205",
+      "unit_price": "210.00",
+      "currency": "INR",
+      "available_qty": 10000,
+      "lead_time_days": 2,
+      "freight": "6000.00"
+    },
+    {
+      "vendor_id": "VEN-KAVERI",
+      "name": "Kaveri Industrial Supply",
+      "sku": "SEAL-40",
+      "unit_price": "64.00",
+      "currency": "INR",
+      "available_qty": 8000,
+      "lead_time_days": 4,
+      "freight": "1500.00"
+    },
+    {
+      "vendor_id": "VEN-DECCAN",
+      "name": "Deccan Bearings",
+      "sku": "SEAL-40",
+      "unit_price": "70.00",
+      "currency": "INR",
+      "available_qty": 3000,
+      "lead_time_days": 2,
+      "freight": "1000.00"
+    },
+    {
+      "vendor_id": "VEN-SUNDARAM",
+      "name": "Sundaram Foundry",
+      "sku": "CAST-HSG-12",
+      "unit_price": "5400.00",
+      "currency": "INR",
+      "available_qty": 500,
+      "lead_time_days": 4,
+      "freight": "12000.00"
+    },
+    {
+      "vendor_id": "VEN-MALABAR",
+      "name": "Malabar Castings",
+      "sku": "CAST-HSG-12",
+      "unit_price": "5200.00",
+      "currency": "INR",
+      "available_qty": 250,
+      "lead_time_days": 2,
+      "freight": "8000.00"
+    },
+    {
+      "vendor_id": "VEN-SUNDARAM",
+      "name": "Sundaram Foundry",
+      "sku": "CAST-IMP-08",
+      "unit_price": "1320.00",
+      "currency": "INR",
+      "available_qty": 700,
+      "lead_time_days": 3,
+      "freight": "6000.00"
+    },
+    {
+      "vendor_id": "VEN-MALABAR",
+      "name": "Malabar Castings",
+      "sku": "CAST-IMP-08",
+      "unit_price": "1300.00",
+      "currency": "INR",
+      "available_qty": 600,
+      "lead_time_days": 3,
+      "freight": "5000.00"
+    },
+    {
+      "vendor_id": "VEN-GULF",
+      "name": "Gulf Metals Trading",
+      "sku": "STL-SHEET-2MM",
+      "unit_price": "1010.00",
+      "currency": "USD",
+      "available_qty": 100,
+      "lead_time_days": 3,
+      "freight": "500.00"
+    },
+    {
+      "vendor_id": "VEN-KONKAN",
+      "name": "Konkan Steel",
+      "sku": "STL-SHEET-2MM",
+      "unit_price": "990.00",
+      "currency": "USD",
+      "available_qty": 40,
+      "lead_time_days": 2,
+      "freight": "300.00"
+    },
+    {
+      "vendor_id": "VEN-KONKAN",
+      "name": "Konkan Steel",
+      "sku": "STL-ROD-12MM",
+      "unit_price": "900.00",
+      "currency": "USD",
+      "available_qty": 80,
+      "lead_time_days": 2,
+      "freight": "300.00"
+    }
+  ]
+}

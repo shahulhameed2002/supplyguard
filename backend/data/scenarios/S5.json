@@ -1,0 +1,133 @@
+{
+  "_note": "SYNTHETIC scenario. Expected values were calculated by hand from the synthetic contracts and ERP data.",
+  "id": "S5",
+  "title": "Port congestion at Mundra (not force majeure), ERP returns 503 twice",
+  "notices": [
+    "s5_mundra_email.txt"
+  ],
+  "orders": {
+    "as_of": "2026-03-02",
+    "purchase_orders": [
+      {
+        "po_id": "PO-1004",
+        "customer_id": "CUST-BHARAT",
+        "customer_name": "Bharat Heavy Pumps Pvt Ltd",
+        "contract_id": "MSA-BHARAT-2025",
+        "sku": "CAST-IMP-08",
+        "item": "Impeller casting 8 in",
+        "quantity": 1200,
+        "unit_price": "1900.00",
+        "currency": "INR",
+        "inbound_unit_cost": "1250.00",
+        "supplier_id": "SUP-LAKSHMI",
+        "supplier_name": "Lakshmi Foundry",
+        "origin_port": "Mundra",
+        "inbound_eta": "2026-03-08",
+        "required_by": "2026-03-09",
+        "warehouse_id": "WH-AHMEDABAD",
+        "status": "OPEN"
+      },
+      {
+        "po_id": "PO-1006",
+        "customer_id": "CUST-APEX",
+        "customer_name": "Apex Motors Ltd",
+        "contract_id": "MSA-APEX-2025",
+        "sku": "BRG-6205",
+        "item": "Deep groove ball bearing 6205",
+        "quantity": 6000,
+        "unit_price": "260.00",
+        "currency": "INR",
+        "inbound_unit_cost": "180.00",
+        "supplier_id": "SUP-ORION",
+        "supplier_name": "Orion Bearings",
+        "origin_port": "Mundra",
+        "inbound_eta": "2026-03-10",
+        "required_by": "2026-03-12",
+        "warehouse_id": "WH-AHMEDABAD",
+        "status": "OPEN"
+      }
+    ]
+  },
+  "erp_faults": {
+    "fail_next": 2,
+    "mode": "503"
+  },
+  "expected": {
+    "status": "COMPLETED",
+    "confidence": 0.9,
+    "event_type": "port_congestion",
+    "entity": "Mundra",
+    "delay_days": 6,
+    "start_date": "2026-03-01",
+    "affected_pos": [
+      "PO-1004",
+      "PO-1006"
+    ],
+    "conflicts": 0,
+    "per_po": {
+      "PO-1004": {
+        "late_days": 5,
+        "chargeable_days": 2,
+        "force_majeure": false,
+        "penalty": "45600.00",
+        "currency": "INR"
+      },
+      "PO-1006": {
+        "late_days": 4,
+        "chargeable_days": 2,
+        "force_majeure": false,
+        "penalty": "50000.00",
+        "currency": "INR"
+      }
+    },
+    "base_penalty": "95600.00",
+    "backup_cost": "269000.00",
+    "total_exposure": "364600.00",
+    "plan": {
+      "PO-1004": [
+        [
+          "VEN-MALABAR",
+          600
+        ],
+        [
+          "VEN-SUNDARAM",
+          600
+        ]
+      ],
+      "PO-1006": [
+        [
+          "VEN-NORTHSTAR",
+          6000
+        ]
+      ]
+    },
+    "contracts": {
+      "MSA-BHARAT-2025": {
+        "rate_value": "1",
+        "grace_days": 3,
+        "cap_value": "10"
+      },
+      "MSA-APEX-2025": {
+        "rate_value": "25000",
+        "grace_days": 2,
+        "cap_value": "10"
+      }
+    },
+    "citation_sections": {
+      "MSA-BHARAT-2025": [
+        "8.2",
+        "8.3",
+        "12.1",
+        "12.2",
+        "12.3"
+      ],
+      "MSA-APEX-2025": [
+        "8.2",
+        "8.3",
+        "12.1",
+        "12.2",
+        "12.3"
+      ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "_note": "SYNTHETIC scenario. Expected values were calculated by hand from the synthetic contracts and ERP data.",
+  "id": "S8",
+  "title": "Delay inside the grace period (no penalty, backup still needed)",
+  "notices": [
+    "s8_orion_letter.txt"
+  ],
+  "orders": {
+    "as_of": "2026-03-02",
+    "purchase_orders": [
+      {
+        "po_id": "PO-1001",
+        "customer_id": "CUST-APEX",
+        "customer_name": "Apex Motors Ltd",
+        "contract_id": "MSA-APEX-2025",
+        "sku": "BRG-6205",
+        "item": "Deep groove ball bearing 6205",
+        "quantity": 2000,
+        "unit_price": "260.00",
+        "currency": "INR",
+        "inbound_unit_cost": "180.00",
+        "supplier_id": "SUP-ORION",
+        "supplier_name": "Orion Bearings",
+        "origin_port": "Nhava Sheva",
+        "inbound_eta": "2026-03-05",
+        "required_by": "2026-03-07",
+        "warehouse_id": "WH-PUNE",
+        "status": "OPEN"
+      },
+      {
+        "po_id": "PO-1002",
+        "customer_id": "CUST-APEX",
+        "customer_name": "Apex Motors Ltd",
+        "contract_id": "MSA-APEX-2025",
+        "sku": "SEAL-40",
+        "item": "Oil seal 40 mm",
+        "quantity": 5000,
+        "unit_price": "95.00",
+        "currency": "INR",
+        "inbound_unit_cost": "60.00",
+        "supplier_id": "SUP-ORION",
+        "supplier_name": "Orion Bearings",
+        "origin_port": "Nhava Sheva",
+        "inbound_eta": "2026-03-06",
+        "required_by": "2026-03-12",
+        "warehouse_id": "WH-PUNE",
+        "status": "OPEN"
+      }
+    ]
+  },
+  "erp_faults": null,
+  "expected": {
+    "status": "COMPLETED",
+    "confidence": 1.0,
+    "event_type": "supplier_delay",
+    "entity": "Orion Bearings",
+    "delay_days": 4,
+    "start_date": "2026-03-01",
+    "affected_pos": [
+      "PO-1001"
+    ],
+    "conflicts": 0,
+    "per_po": {
+      "PO-1001": {
+        "late_days": 2,
+        "chargeable_days": 0,
+        "force_majeure": false,
+        "penalty": "0.00",
+        "currency": "INR"
+      }
+    },
+    "base_penalty": "0.00",
+    "backup_cost": "14500.00",
+    "total_exposure": "14500.00",
+    "plan": {
+      "PO-1001": [
+        [
+          "VEN-KAVERI",
+          1500
+        ]
+      ]
+    },
+    "contracts": {
+      "MSA-APEX-2025": {
+        "rate_value": "25000",
+        "grace_days": 2,
+        "cap_value": "10"
+      }
+    },
+    "citation_sections": {
+      "MSA-APEX-2025": [
+        "8.2",
+        "8.3",
+        "12.1",
+        "12.2",
+        "12.3"
+      ]
+    }
+  }
+}

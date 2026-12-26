@@ -1,0 +1,40 @@
+{
+  "_note": "SYNTHETIC data for development and demo. Replace with the organisers' starter kit.",
+  "inventory": [
+    {
+      "warehouse_id": "WH-PUNE",
+      "sku": "BRG-6205",
+      "free_qty": 500
+    },
+    {
+      "warehouse_id": "WH-PUNE",
+      "sku": "SEAL-40",
+      "free_qty": 6000
+    },
+    {
+      "warehouse_id": "WH-PUNE",
+      "sku": "STL-ROD-12MM",
+      "free_qty": 5
+    },
+    {
+      "warehouse_id": "WH-CHENNAI",
+      "sku": "CAST-HSG-12",
+      "free_qty": 0
+    },
+    {
+      "warehouse_id": "WH-CHENNAI",
+      "sku": "STL-SHEET-2MM",
+      "free_qty": 10
+    },
+    {
+      "warehouse_id": "WH-AHMEDABAD",
+      "sku": "CAST-IMP-08",
+      "free_qty": 0
+    },
+    {
+      "warehouse_id": "WH-AHMEDABAD",
+      "sku": "BRG-6205",
+      "free_qty": 0
+    }
+  ]
+}

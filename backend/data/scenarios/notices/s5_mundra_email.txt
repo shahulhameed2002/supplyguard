@@ -1,0 +1,12 @@
+From: alerts@westcoast-lines.example
+To: supply@shakti-components.example
+Date: 2026-03-01
+Subject: Mundra berthing delays
+
+Dear customer,
+
+Due to port congestion at Mundra, vessel berthing is delayed. Expect a delay of 6 days on all arrivals at Mundra.
+
+West Coast Lines customer service
+
+SYNTHETIC SAMPLE DOCUMENT FOR HACKATHON TESTING. NOT A REAL CONTRACT OR NOTICE.

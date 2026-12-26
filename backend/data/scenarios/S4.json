@@ -1,0 +1,126 @@
+{
+  "_note": "SYNTHETIC scenario. Expected values were calculated by hand from the synthetic contracts and ERP data.",
+  "id": "S4",
+  "title": "Force majeure: cyclone closes Chennai Port",
+  "notices": [
+    "s4_chennai_cyclone_notice.pdf"
+  ],
+  "orders": {
+    "as_of": "2026-03-02",
+    "purchase_orders": [
+      {
+        "po_id": "PO-1003",
+        "customer_id": "CUST-BHARAT",
+        "customer_name": "Bharat Heavy Pumps Pvt Ltd",
+        "contract_id": "MSA-BHARAT-2025",
+        "sku": "CAST-HSG-12",
+        "item": "Pump housing casting 12 in",
+        "quantity": 400,
+        "unit_price": "6500.00",
+        "currency": "INR",
+        "inbound_unit_cost": "4500.00",
+        "supplier_id": "SUP-LAKSHMI",
+        "supplier_name": "Lakshmi Foundry",
+        "origin_port": "Chennai",
+        "inbound_eta": "2026-03-04",
+        "required_by": "2026-03-06",
+        "warehouse_id": "WH-CHENNAI",
+        "status": "OPEN"
+      },
+      {
+        "po_id": "PO-1005",
+        "customer_id": "CUST-COASTAL",
+        "customer_name": "Coastal Shipyards Inc",
+        "contract_id": "MSA-COASTAL-2025",
+        "sku": "STL-SHEET-2MM",
+        "item": "Steel sheet 2 mm (tonne)",
+        "quantity": 60,
+        "unit_price": "1200.00",
+        "currency": "USD",
+        "inbound_unit_cost": "950.00",
+        "supplier_id": "SUP-SAGAR",
+        "supplier_name": "Sagar Steel",
+        "origin_port": "Chennai",
+        "inbound_eta": "2026-03-05",
+        "required_by": "2026-03-06",
+        "warehouse_id": "WH-CHENNAI",
+        "status": "OPEN"
+      }
+    ]
+  },
+  "erp_faults": null,
+  "expected": {
+    "status": "COMPLETED",
+    "confidence": 1.0,
+    "event_type": "port_closure",
+    "entity": "Chennai",
+    "delay_days": 7,
+    "start_date": "2026-03-03",
+    "affected_pos": [
+      "PO-1003",
+      "PO-1005"
+    ],
+    "conflicts": 0,
+    "per_po": {
+      "PO-1003": {
+        "late_days": 4,
+        "chargeable_days": 1,
+        "force_majeure": true,
+        "penalty": "0.00",
+        "currency": "INR"
+      },
+      "PO-1005": {
+        "late_days": 4,
+        "chargeable_days": 3,
+        "force_majeure": true,
+        "penalty": "0.00",
+        "currency": "USD"
+      }
+    },
+    "base_penalty": "0.00",
+    "backup_cost": "669500.00",
+    "total_exposure": "669500.00",
+    "plan": {
+      "PO-1003": [
+        [
+          "VEN-SUNDARAM",
+          400
+        ]
+      ],
+      "PO-1005": [
+        [
+          "VEN-GULF",
+          50
+        ]
+      ]
+    },
+    "contracts": {
+      "MSA-BHARAT-2025": {
+        "rate_value": "1",
+        "grace_days": 3,
+        "cap_value": "10"
+      },
+      "MSA-COASTAL-2025": {
+        "rate_value": "400",
+        "grace_days": 1,
+        "cap_value": "8000"
+      }
+    },
+    "citation_sections": {
+      "MSA-BHARAT-2025": [
+        "8.2",
+        "8.3",
+        "12.1",
+        "12.2",
+        "12.3"
+      ],
+      "MSA-COASTAL-2025": [
+        "8.2",
+        "8.3",
+        "12.1",
+        "12.2",
+        "12.3"
+      ]
+    }
+  }
+}

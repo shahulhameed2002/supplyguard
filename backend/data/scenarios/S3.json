@@ -1,0 +1,118 @@
+{
+  "_note": "SYNTHETIC scenario. Expected values were calculated by hand from the synthetic contracts and ERP data.",
+  "id": "S3",
+  "title": "High exposure: Lakshmi Foundry 14-day delay",
+  "notices": [
+    "s3_lakshmi_notice.pdf"
+  ],
+  "orders": {
+    "as_of": "2026-03-02",
+    "purchase_orders": [
+      {
+        "po_id": "PO-1003",
+        "customer_id": "CUST-BHARAT",
+        "customer_name": "Bharat Heavy Pumps Pvt Ltd",
+        "contract_id": "MSA-BHARAT-2025",
+        "sku": "CAST-HSG-12",
+        "item": "Pump housing casting 12 in",
+        "quantity": 400,
+        "unit_price": "6500.00",
+        "currency": "INR",
+        "inbound_unit_cost": "4500.00",
+        "supplier_id": "SUP-LAKSHMI",
+        "supplier_name": "Lakshmi Foundry",
+        "origin_port": "Chennai",
+        "inbound_eta": "2026-03-04",
+        "required_by": "2026-03-06",
+        "warehouse_id": "WH-CHENNAI",
+        "status": "OPEN"
+      },
+      {
+        "po_id": "PO-1004",
+        "customer_id": "CUST-BHARAT",
+        "customer_name": "Bharat Heavy Pumps Pvt Ltd",
+        "contract_id": "MSA-BHARAT-2025",
+        "sku": "CAST-IMP-08",
+        "item": "Impeller casting 8 in",
+        "quantity": 1200,
+        "unit_price": "1900.00",
+        "currency": "INR",
+        "inbound_unit_cost": "1250.00",
+        "supplier_id": "SUP-LAKSHMI",
+        "supplier_name": "Lakshmi Foundry",
+        "origin_port": "Mundra",
+        "inbound_eta": "2026-03-08",
+        "required_by": "2026-03-09",
+        "warehouse_id": "WH-AHMEDABAD",
+        "status": "OPEN"
+      }
+    ]
+  },
+  "erp_faults": null,
+  "expected": {
+    "status": "PAUSED_HITL_REQUIRED",
+    "confidence": 1.0,
+    "event_type": "supplier_delay",
+    "entity": "Lakshmi Foundry",
+    "delay_days": 14,
+    "start_date": "2026-03-01",
+    "affected_pos": [
+      "PO-1003",
+      "PO-1004"
+    ],
+    "conflicts": 0,
+    "per_po": {
+      "PO-1003": {
+        "late_days": 12,
+        "chargeable_days": 9,
+        "force_majeure": false,
+        "penalty": "234000.00",
+        "currency": "INR"
+      },
+      "PO-1004": {
+        "late_days": 13,
+        "chargeable_days": 10,
+        "force_majeure": false,
+        "penalty": "228000.00",
+        "currency": "INR"
+      }
+    },
+    "base_penalty": "462000.00",
+    "backup_cost": "455000.00",
+    "total_exposure": "917000.00",
+    "plan": {
+      "PO-1003": [
+        [
+          "VEN-SUNDARAM",
+          400
+        ]
+      ],
+      "PO-1004": [
+        [
+          "VEN-MALABAR",
+          600
+        ],
+        [
+          "VEN-SUNDARAM",
+          600
+        ]
+      ]
+    },
+    "contracts": {
+      "MSA-BHARAT-2025": {
+        "rate_value": "1",
+        "grace_days": 3,
+        "cap_value": "10"
+      }
+    },
+    "citation_sections": {
+      "MSA-BHARAT-2025": [
+        "8.2",
+        "8.3",
+        "12.1",
+        "12.2",
+        "12.3"
+      ]
+    }
+  }
+}
