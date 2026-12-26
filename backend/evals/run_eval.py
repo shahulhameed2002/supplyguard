@@ -7,10 +7,15 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# The evaluation may wait for a per-minute rate limit to reset; the live app should not keep a user waiting that long.
+os.environ.setdefault("LLM_RETRY_MAX_WAIT_S", "65")
+os.environ.setdefault("LLM_MAX_ATTEMPTS", "6")
 
 from evals.runner import print_results, run_all, run_isolated  # noqa: E402
 

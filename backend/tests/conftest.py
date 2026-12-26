@@ -31,6 +31,7 @@ async def make_api(tmp_path, monkeypatch):
 
     async def _make(llm_transport=None, erp_transport=None, **overrides):
         monkeypatch.setattr(settings, "api_key", API_KEY)
+        monkeypatch.setattr(settings, "llm_provider", "rules")   # tests never call a real LLM, whatever .env says
         for k, v in overrides.items():
             monkeypatch.setattr(settings, k, v)
         erp_main._faults.update({"fail_next": 0, "mode": "503"})

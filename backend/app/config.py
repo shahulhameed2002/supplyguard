@@ -56,6 +56,8 @@ class Settings:
         self.llm_base_url = _env("LLM_BASE_URL", "https://api.openai.com/v1")
         self.ollama_url = _env("OLLAMA_URL", "http://localhost:11434")
         self.llm_timeout_s = float(_env("LLM_TIMEOUT_S", "30"))
+        self.llm_max_attempts = int(_env("LLM_MAX_ATTEMPTS", "4"))
+        self.llm_retry_max_wait_s = float(_env("LLM_RETRY_MAX_WAIT_S", "10"))
         # Prices in USD per 1 million tokens, used only for the estimated_cost_usd metric. Set them for your model.
         self.llm_price_in_per_m = Decimal(_env("LLM_PRICE_INPUT_PER_M", "0"))
         self.llm_price_out_per_m = Decimal(_env("LLM_PRICE_OUTPUT_PER_M", "0"))

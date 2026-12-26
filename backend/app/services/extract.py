@@ -11,7 +11,7 @@ from app.schemas import Document, Signal
 from app.services import guardrails, notice_rules
 from app.services.guardrails import wrap_untrusted
 from app.services.prompts import SIGNAL_SCHEMA, SIGNAL_SYSTEM
-from app.services.quotes import quote_in, value_in_quote
+from app.services.quotes import quote_in, value_in_quote, whole_sentence
 
 log = logging.getLogger("supplyguard.extract")
 
@@ -58,11 +58,12 @@ def verify_llm_signal(data: dict, doc: Document, suppliers: list[str]) -> tuple[
         q = data.get(field) or ""
         if q and any(quote_in(q, line) or quote_in(line, q) for line in suspicious):
             problems.append(f"{field} comes from a flagged (instruction-like) line")
-    delay, dq = data.get("delay_days"), data.get("delay_quote", "")
+    delay, dq = data.get("delay_days"), data.get("delay_quote") or ""
+    sentence = whole_sentence(dq, text)
     if not isinstance(delay, int) or delay <= 0:
         problems.append("delay_days must be a positive number of days")
-    elif not value_in_quote(delay, dq) or not re.search(r"\bdays?\b", dq, re.IGNORECASE):
-        problems.append("delay_days is not stated in days in its quote")
+    elif not value_in_quote(delay, dq) or not re.search(r"\bdays?\b", sentence, re.IGNORECASE):
+        problems.append(f"delay_days ({delay}) is not stated in days in its quote: {dq[:80]!r}")
     ent, eq = data.get("entity", "") or "", (data.get("entity_quote", "") or "").lower()
     canonical = normalise_entity(ent, data.get("entity_type", "unknown"), suppliers)
     names = [ent.lower(), canonical.lower()] + notice_rules.PORTS.get(canonical, [])
@@ -81,7 +82,7 @@ def verify_llm_signal(data: dict, doc: Document, suppliers: list[str]) -> tuple[
                   delay_days=int(data["delay_days"]), start_date=start or issued,
                   causes=[c for c in data.get("causes", []) if c != "other"],
                   quotes={"issued_at": data.get("issued_at_quote", ""), "entity": data.get("entity_quote", ""),
-                          "delay_days": data.get("delay_quote", ""), "start_date": data.get("start_quote", "")}), []
+                          "delay_days": sentence, "start_date": data.get("start_quote", "")}), []
 
 
 async def extract_signal(llm: LLMClient, doc: Document, suppliers: list[str]) -> tuple[Signal, dict]:

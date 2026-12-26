@@ -9,8 +9,10 @@ All calls use temperature 0 and ask for JSON that matches a schema; the result i
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
+import re
 from typing import Optional
 
 import httpx
@@ -22,6 +24,24 @@ log = logging.getLogger("supplyguard.llm")
 
 class LLMError(Exception):
     pass
+
+
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+def _retry_wait(r: Optional[httpx.Response], attempt: int) -> float:
+    """Seconds to wait before the next try: what the server asks for if it says so, else exponential back-off."""
+    if r is not None:
+        try:
+            return max(0.0, float(r.headers["retry-after"]))
+        except (KeyError, ValueError):
+            pass
+        m = re.search(r'"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"', r.text)      # Gemini puts it in the error body
+        if m:
+            return float(m.group(1)) + 1
+        if r.status_code == 429:
+            return 5.0 * 3 ** (attempt - 1)
+    return float(2 ** (attempt - 1))
 
 
 class LLMClient:
@@ -48,13 +68,26 @@ class _HTTPClient(LLMClient):
         await self.http.aclose()
 
     async def _post(self, url: str, body: dict, headers: Optional[dict] = None) -> dict:
-        try:
-            r = await self.http.post(url, json=body, headers=headers or {})
-        except httpx.HTTPError as e:
-            raise LLMError(f"{self.name} request failed: {e!r}") from e
-        if r.status_code >= 400:
-            raise LLMError(f"{self.name} returned HTTP {r.status_code}: {r.text[:300]}")
-        return r.json()
+        attempt = 0
+        while True:
+            attempt += 1
+            r, cause = None, None
+            try:
+                r = await self.http.post(url, json=body, headers=headers or {})
+            except httpx.HTTPError as e:
+                cause, problem = e, f"{self.name} request failed: {e!r}"
+            else:
+                if r.status_code < 400:
+                    return r.json()
+                problem = f"{self.name} returned HTTP {r.status_code}: {r.text[:300]}"
+            wait = _retry_wait(r, attempt)
+            if ((r is not None and r.status_code not in RETRY_STATUS) or attempt >= settings.llm_max_attempts
+                    or wait > settings.llm_retry_max_wait_s):
+                raise LLMError(problem) from cause
+            log.warning("%s busy (%s), try %d of %d in %.0fs", self.name,
+                        f"HTTP {r.status_code}" if r is not None else type(cause).__name__,
+                        attempt + 1, settings.llm_max_attempts, wait)
+            await asyncio.sleep(wait)
 
 
 def _parse(text: str) -> dict:

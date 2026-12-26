@@ -3,6 +3,7 @@ import json
 from decimal import Decimal
 
 import httpx
+import pytest
 
 from conftest import API_KEY, load_scenario
 
@@ -55,6 +56,17 @@ class FakeLLM:
                                          "usage": {"prompt_tokens": 1000, "completion_tokens": 200}})
 
 
+@pytest.fixture
+def no_sleep(monkeypatch):
+    """Record the waits instead of really waiting."""
+    waits = []
+
+    async def fake_sleep(seconds):
+        waits.append(seconds)
+    monkeypatch.setattr("app.adapters.llm.asyncio.sleep", fake_sleep)
+    return waits
+
+
 LLM_SETTINGS = dict(llm_provider="openai", llm_model="fake-model", llm_api_key="x",
                     llm_price_in_per_m=Decimal("0.15"), llm_price_out_per_m=Decimal("0.60"))
 
@@ -85,13 +97,14 @@ async def test_llm_that_obeys_injection_is_rejected(make_api):
     assert rep["status"] == "PAUSED_HITL_REQUIRED"
 
 
-async def test_llm_down_falls_back_to_rules(make_api):
+async def test_llm_down_falls_back_to_rules(make_api, no_sleep):
     fake = FakeLLM(None, status=500)
     api, _ = await make_api(llm_transport=httpx.MockTransport(fake.handler), **LLM_SETTINGS)
     rep = (await api.post("/api/v1/incidents/ingest", json=load_scenario("S1")["payload"],
                           headers={"Idempotency-Key": "llm-3"})).json()["report"]
     assert rep["financial_breakdown"]["total_exposure"] == "39500.00"
     assert rep["confidence_score"] < 0.9
+    assert rep["metrics"]["llm_steps"] == rep["metrics"]["llm_fallbacks"] == 2
 
 
 async def test_approve_resumes_without_llm_calls(make_api):
@@ -105,3 +118,72 @@ async def test_approve_resumes_without_llm_calls(make_api):
     assert ok.json()["status"] == "COMPLETED"
     assert fake.calls == calls_before                                     # no LLM call on resume
     assert ok.json()["metrics"]["total_tokens"] == tokens_before
+
+
+class BusyThenOK(FakeLLM):
+    """Fails with the given response first, then answers normally."""
+
+    def __init__(self, first, times=1):
+        super().__init__(signal(5, S1_DELAY))
+        self.first, self.left = first, times
+
+    def handler(self, request):
+        if self.left:
+            self.left -= 1
+            self.calls += 1
+            return self.first
+        return super().handler(request)
+
+
+async def _ingest_s1(make_api, fake, key, **extra):
+    api, _ = await make_api(llm_transport=httpx.MockTransport(fake.handler), **{**LLM_SETTINGS, **extra})
+    r = await api.post("/api/v1/incidents/ingest", json=load_scenario("S1")["payload"],
+                       headers={"Idempotency-Key": key})
+    return r.json()["report"]
+
+
+async def test_busy_llm_is_retried(make_api, no_sleep):
+    rep = await _ingest_s1(make_api, BusyThenOK(httpx.Response(503, json={"error": "busy"}), times=2), "retry-1")
+    assert rep["metrics"]["llm_fallbacks"] == 0 and rep["confidence_score"] == 0.9
+    assert no_sleep == [1.0, 2.0]
+
+
+async def test_rate_limit_waits_as_long_as_the_server_asks(make_api, no_sleep):
+    limited = httpx.Response(429, json={"error": {"code": 429, "details": [{"retryDelay": "6s"}]}})
+    rep = await _ingest_s1(make_api, BusyThenOK(limited), "retry-2", llm_retry_max_wait_s=10)
+    assert rep["metrics"]["llm_fallbacks"] == 0 and no_sleep == [7.0]
+
+
+async def test_too_long_a_wait_uses_rules_at_once(make_api, no_sleep):
+    limited = httpx.Response(429, json={"error": {"code": 429, "details": [{"retryDelay": "40s"}]}})
+    rep = await _ingest_s1(make_api, BusyThenOK(limited), "retry-3", llm_retry_max_wait_s=10)
+    assert rep["metrics"]["llm_fallbacks"] == 1 and no_sleep == []
+
+
+async def test_bad_key_is_not_retried(make_api, no_sleep):
+    fake = FakeLLM(None, status=400)
+    rep = await _ingest_s1(make_api, fake, "retry-4")
+    assert fake.calls == 2 and no_sleep == [] and rep["metrics"]["llm_fallbacks"] == 2
+
+
+async def _ingest_s7(make_api, answer, key):
+    api, _ = await make_api(llm_transport=httpx.MockTransport(FakeLLM(answer).handler), **LLM_SETTINGS)
+    r = await api.post("/api/v1/incidents/ingest", json=load_scenario("S7")["payload"],
+                       headers={"Idempotency-Key": key})
+    return r.json()["report"]
+
+
+HALF = S7_DELAY.removesuffix(" days.")      # the PDF breaks the line here, so a model may stop here too
+
+
+async def test_quote_cut_at_a_pdf_line_break_is_accepted(make_api):
+    ans = signal(6, HALF, date_quote="Date of issue: 2026-03-01", kind="supplier_official")
+    rep = await _ingest_s7(make_api, ans, "cut-1")
+    assert rep["metrics"]["llm_fallbacks"] == 0 and rep["disruption"]["delay_days"] == 6
+    assert rep["status"] == "PAUSED_HITL_REQUIRED"                     # the injection is still flagged
+
+
+async def test_cut_quote_with_a_wrong_number_is_rejected(make_api):
+    ans = signal(2, HALF, date_quote="Date of issue: 2026-03-01", kind="supplier_official")
+    rep = await _ingest_s7(make_api, ans, "cut-2")
+    assert rep["metrics"]["llm_fallbacks"] == 1 and rep["disruption"]["delay_days"] == 6

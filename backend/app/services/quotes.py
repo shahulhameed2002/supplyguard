@@ -15,6 +15,16 @@ def quote_in(quote: str, source: str) -> bool:
     return bool(q) and q in norm(source)
 
 
+def whole_sentence(quote: str, source: str) -> str:
+    """The full source sentence that contains the quote. PDFs wrap lines, so a model may copy only the first half
+    ("... delayed by 6" / "days."). The returned text always comes from the source, never from the model."""
+    if quote_in(quote, source):
+        for unit in split_sentences(source):
+            if quote_in(quote, unit):
+                return unit
+    return quote
+
+
 def numbers_in(value: str) -> list[str]:
     return re.findall(r"\d+(?:[.,]\d+)*", value)
 

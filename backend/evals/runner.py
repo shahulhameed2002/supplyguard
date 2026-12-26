@@ -119,6 +119,7 @@ async def run_all(app=None, base_url: Optional[str] = None, erp_url: Optional[st
     sections = {(c["contract_id"], s["number"]): s["text"] for c in contracts for s in c["sections"]}
 
     latencies, costs, rows = [], [], []
+    llm_steps = llm_fallbacks = 0
     tp = fp = fn = cit_ok = cit_total = 0
     try:
         for path in sorted(SCEN.glob("S*.json")):
@@ -138,6 +139,8 @@ async def run_all(app=None, base_url: Optional[str] = None, erp_url: Optional[st
                 r.raise_for_status()
                 rep = r.json()["report"]
                 costs.append(rep["metrics"]["estimated_cost_usd"])
+                llm_steps += rep["metrics"].get("llm_steps", 0)
+                llm_fallbacks += rep["metrics"].get("llm_fallbacks", 0)
                 if i == 0:
                     report = rep
             a, b, c, miss = score_fields(exp, report)
@@ -179,6 +182,7 @@ async def run_all(app=None, base_url: Optional[str] = None, erp_url: Optional[st
         "plan_match": f"{sum(r['plan_ok'] for r in rows)}/{len(rows)}",
         "runs": len(latencies), "repeats": repeats,
         "llm_provider": settings.llm_provider,
+        "llm_steps": llm_steps, "llm_fallbacks": llm_fallbacks,
         "scenarios": rows,
         "ran_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
@@ -211,6 +215,9 @@ def print_results(r: dict) -> None:
     print(f"Penalty exact match: {r['penalty_exact_match']}   Exposure exact match: {r['exposure_exact_match']}   "
           f"Status match: {r['status_match']}   Plan match: {r['plan_match']}")
     print(f"Runs: {r['runs']} ({r['repeats']} per scenario), LLM provider: {r['llm_provider']}")
+    if r.get("llm_steps"):
+        print(f"LLM answers used: {r['llm_steps'] - r['llm_fallbacks']}/{r['llm_steps']}   "
+              f"(rules stepped in {r['llm_fallbacks']} times)")
     for s in r["scenarios"]:
         flag = "OK " if all(s[k] for k in ("status_ok", "penalty_ok", "exposure_ok", "plan_ok", "conflicts_ok")) \
             else "XX "

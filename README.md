@@ -14,7 +14,7 @@ the pause decision are plain, unit-tested Python.
 - **Problem:** one late shipment can trigger contract penalties, and working them out by hand is slow and error-prone.
 - **What it does:** notice in → late orders, cited penalty clause, exact penalty and backup supplier out.
 - **Safety:** quotes are checked word for word, hidden instructions in PDFs are flagged, and risky cases wait for a human.
-- **Checked by:** 61 automated tests and 8 end-to-end scenarios (rule-based mode, synthetic data; see [limits](#9-limits-and-honest-notes)).
+- **Checked by:** 67 automated tests and 8 end-to-end scenarios (rule-based mode, synthetic data; see [limits](#9-limits-and-honest-notes)).
 
 <!-- After adding pictures to docs/, remove this comment line and the closing one below.
 ![Incident result](docs/incident.png)
@@ -27,7 +27,7 @@ the pause decision are plain, unit-tested Python.
 | Frontend | React 18 + Vite (served by the backend after `npm run build`) |
 | Documents | `pdfplumber` (PDF → text, per page), BM25 search over numbered contract sections |
 | AI | Rule-based parser by default (no key needed); optional LLM: any OpenAI-compatible API, Gemini, or local Ollama |
-| Tests | 61 pytest tests + an 8-scenario evaluation harness |
+| Tests | 67 pytest tests + an 8-scenario evaluation harness |
 
 > **Data note:** the organisers' starter kit was not available while building, so `backend/data/` holds
 > **synthetic** stand-ins of the same shape (3 MSA PDFs, mock ERP JSON, 8 scenarios with hand-calculated answers).
@@ -86,7 +86,7 @@ cd frontend && npm install && npm run dev                 # http://localhost:517
 
 ```bash
 cd backend
-python -m pytest -q                 # 61 tests
+python -m pytest -q                 # 67 tests
 python evals/run_eval.py            # the 8 scenarios, in-process (no server needed)
 python evals/run_eval.py --base-url http://localhost:8000 --erp-url http://localhost:8100   # against a live server
 ```
@@ -233,7 +233,7 @@ JSON
 `affected_pos` · `financial_breakdown` {`base_penalty`, `backup_cost`, `total_exposure`, per-PO rows with the
 full working} · `recommended_plan` {vendor allocations, extra cost, arrival dates, warehouse cover} ·
 `citations` [{`doc_name`, `section`, `quote`, `page`, `supports`}] · `conflict_alerts` [{sources, values, quotes,
-resolution rule}] · `metrics` {`latency_ms`, `total_tokens`, `estimated_cost_usd`, `llm_calls`, `erp_retries`}.
+resolution rule}] · `metrics` {`latency_ms`, `total_tokens`, `estimated_cost_usd`, `llm_calls`, `llm_steps`, `llm_fallbacks`, `erp_retries`}.
 Extra fields: `disruption`, `confidence_reasons`, `guardrail_flags`, `hitl`, `contract_terms`.
 Money is `Decimal`, sent as strings in JSON so no precision is lost.
 
@@ -253,8 +253,21 @@ Average Cost per Incident: $0.0000
 Penalty exact match: 8/8   Exposure exact match: 8/8   Status match: 8/8   Plan match: 8/8
 ```
 
-(Rule-based mode on the synthetic data. With an LLM, latency and cost rise with the model; set its prices in
-`.env` so `estimated_cost_usd` is right.)
+That is rule-based mode on the synthetic data: no AI involved.
+
+**With a real LLM** (`gemini-3.5-flash-lite`, free tier, one run per scenario, 26 Dec 2026):
+
+| Metric | Result |
+|---|---|
+| Penalty / exposure / status / plan match | 8/8 each |
+| Reading steps answered by the LLM and accepted by the checks | 17 of 20 |
+| Steps where the rules stepped in | 3 (2 × service busy after 4 tries, 1 × answer rejected by the quote check) |
+| Average cost per incident at paid prices | $0.0018 |
+| p95 latency | 69 s, including a 47 s wait for the free-tier rate limit |
+
+The match scores are for the **whole system**, rules included, so the "LLM answers used" line matters: without it, a
+run where the LLM never answered would look just as good. The rejected answer was on S7, where the PDF wraps the line
+between "6" and "days"; the checker now reads the whole sentence. That fix came after this run.
 
 - **Citation Accuracy:** returned citations whose quote is verbatim in the cited section **and** whose section is
   one the scenario expects.
@@ -302,8 +315,11 @@ OLLAMA_URL=http://localhost:11434
 ```
 
 Requests use temperature 0 and a strict JSON schema (`app/services/prompts.py`). The OpenAI-compatible path is
-covered by tests with a fake server; the Gemini and Ollama adapters follow their public REST formats but were not
-run against the live services while building, so try one scenario first when you switch.
+covered by tests with a fake server, and the Gemini adapter has been run live (see section 5). The Ollama adapter
+follows the public REST format but has not been run live, so try one scenario first when you switch.
+
+Busy (5xx) and rate-limited (429) replies are retried, up to `LLM_MAX_ATTEMPTS` tries. If the provider asks for a wait
+longer than `LLM_RETRY_MAX_WAIT_S`, the rules take over at once so a user is not kept waiting.
 
 ---
 
@@ -325,7 +341,7 @@ supplyguard/
 │   ├── data/                       # SYNTHETIC contracts, ERP JSON, 8 scenarios (see DATA_NOTE.md)
 │   ├── scripts/make_data.py        # regenerates the synthetic data
 │   ├── evals/run_eval.py           # the evaluation harness (runner.py has the scoring)
-│   ├── tests/                      # 61 pytest tests
+│   ├── tests/                      # 67 pytest tests
 │   └── requirements.txt / requirements-dev.txt / .env.example
 ├── frontend/                       # React + Vite UI
 ├── Dockerfile, docker-compose.yml

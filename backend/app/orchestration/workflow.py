@@ -72,6 +72,8 @@ async def step_extract(state: IncidentState, svc: Services) -> None:
         state.tokens_in += usage["tokens_in"]
         state.tokens_out += usage["tokens_out"]
         state.llm_calls += usage["calls"]
+        state.llm_steps += int(svc.llm.enabled)
+        state.llm_fallbacks += int(bool(usage["fallback"]))
         if usage["fallback"]:
             _deduct(state, "llm_fallback", f"{doc.filename}: LLM answer failed checks ({usage['fallback'][:120]}); "
                                            f"rule-based extraction used")
@@ -106,6 +108,8 @@ async def step_ground(state: IncidentState, svc: Services) -> None:
         state.tokens_in += usage["tokens_in"]
         state.tokens_out += usage["tokens_out"]
         state.llm_calls += usage["calls"]
+        state.llm_steps += int(svc.llm.enabled)
+        state.llm_fallbacks += int(bool(usage["fallback"]))
         if usage["fallback"]:
             _deduct(state, "llm_fallback", f"{cid}: LLM answer failed checks; rule-based extraction used")
         if terms is None:
@@ -241,6 +245,7 @@ def build_report(state: IncidentState) -> MitigationReport:
         recommended_plan=state.plan, citations=citations, conflict_alerts=state.conflicts,
         metrics=Metrics(latency_ms=state.latency_ms, total_tokens=state.tokens_in + state.tokens_out,
                         estimated_cost_usd=float(round(cost, 6)), llm_calls=state.llm_calls,
+                        llm_steps=state.llm_steps, llm_fallbacks=state.llm_fallbacks,
                         erp_retries=state.erp_retries),
         disruption=state.disruption, confidence_reasons=state.confidence_reasons,
         guardrail_flags=state.guardrail_flags, hitl=state.hitl, extraction_mode=state.extraction_mode,

@@ -161,6 +161,8 @@ class Metrics(BaseModel):
     total_tokens: int = 0
     estimated_cost_usd: float = 0.0
     llm_calls: int = 0
+    llm_steps: int = 0        # reading steps given to the LLM
+    llm_fallbacks: int = 0    # ... of which the rules had to do instead
     erp_retries: int = 0
 
 
@@ -282,6 +284,8 @@ class IncidentState(BaseModel):
     tokens_in: int = 0
     tokens_out: int = 0
     llm_calls: int = 0
+    llm_steps: int = 0
+    llm_fallbacks: int = 0
     erp_retries: int = 0
     latency_ms: int = 0
     error: Optional[str] = None
