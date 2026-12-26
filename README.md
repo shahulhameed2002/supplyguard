@@ -263,14 +263,20 @@ That is rule-based mode on the synthetic data: no AI involved.
 | Metric | Result |
 |---|---|
 | Penalty / exposure / status / plan match | 8/8 each |
-| Reading steps answered by the LLM and accepted by the checks | 17 of 20 |
-| Steps where the rules stepped in | 3 (2 × service busy after 4 tries, 1 × answer rejected by the quote check) |
-| Average cost per incident at paid prices | $0.0018 |
-| p95 latency | 69 s, including a 47 s wait for the free-tier rate limit |
+| Reading steps answered by the LLM and accepted by the checks | 19 of 20 |
+| Steps where the rules stepped in | 1 (S7: the LLM's quote did not match the PDF word for word) |
+| Average cost per incident at paid prices | $0.0021 |
+| p95 latency | 94 s, including 91 s of waiting for the free-tier limit and a busy service |
+
+An earlier run the same day used 17 of 20; retries and a fix for quotes cut at a PDF line break raised it to 19.
 
 The match scores are for the **whole system**, rules included, so the "LLM answers used" line matters: without it, a
-run where the LLM never answered would look just as good. The rejected answer was on S7, where the PDF wraps the line
-between "6" and "days"; the checker now reads the whole sentence. That fix came after this run.
+run where the LLM never answered would look just as good. Two honest gaps:
+
+- On S7 (hidden instructions in a PDF) the LLM's reading of the notice has not yet passed the checks. The result is
+  right because the rules read that notice and the scanner paused it.
+- On S1 the confidence was 1.00 instead of the expected 0.90, so the "only an email" deduction was not applied. The
+  match scores above do not include confidence.
 
 - **Citation Accuracy:** returned citations whose quote is verbatim in the cited section **and** whose section is
   one the scenario expects.
